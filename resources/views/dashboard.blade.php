@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Merchant Dashboard</title>
+    <link href="{{ asset('app.css') }}" rel="stylesheet">
+</head>
+
+<body>
+    <h2 id="title">Merchant Dashboard</h2>
+    <p><input id="key" value="demo-key-acme"> <input id="mid" value="1" size="3"> <button
+            id="load">Load</button> <span id="error"></span></p>
+    <div class="cards">
+        <div class="card">Current cycle usage<b id="usage">-</b></div>
+        <div class="card">Projected overage revenue<b id="overage">-</b></div>
+        <div class="card">Active plans<b id="plans">-</b></div>
+    </div>
+    <h3>Top 5 customers this month</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Usage</th>
+                <th>% of allowance</th>
+            </tr>
+        </thead>
+        <tbody id="top"></tbody>
+    </table>
+    <h3>Churn risk (usage down more than 50%)</h3>
+    <ul id="churn"></ul>
+    <h3>Daily usage, last 30 days</h3>
+    <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+        <polyline id="line" fill="none" stroke="#2563eb" vector-effect="non-scaling-stroke" stroke-width="2" />
+    </svg>
+</body>
+
+</html>
