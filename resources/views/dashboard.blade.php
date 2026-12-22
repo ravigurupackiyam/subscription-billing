@@ -40,10 +40,11 @@
     </svg>
 </body>
 
-
 <script>
     const $ = id => document.getElementById(id);
-    const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+    const el = (tag, text) => Object.assign(document.createElement(tag), {
+        textContent: text
+    });
     async function load() {
         const res = await fetch(`/api/merchants/${$('mid').value}/dashboard`, {
             headers: {
@@ -51,7 +52,15 @@
                 Accept: 'application/json'
             }
         });
-        console.log(res);
+
+        $('error').textContent = res.ok ? '' : `Request failed (${res.status})`;
+        if (!res.ok) return;
+        const d = await res.json();
+        $('title').textContent = `Merchant Dashboard: ${d.merchant}`;
+        $('usage').textContent =
+            `${d.cycle_usage.toLocaleString('en-IN')} / ${d.cycle_allowance.toLocaleString('en-IN')}`;
+        $('overage').textContent = `₹ ${Number(d.projected_overage_revenue).toLocaleString('en-IN')}`;
+        $('plans').textContent = d.active_plans.join(', ');
     }
     $('load').onclick = load;
     load();
