@@ -17,6 +17,7 @@ class AuthenticateMerchant
     public function handle(Request $request, Closure $next): Response
     {
         $key = (string) $request->header('X-Api-Key');
+        dd(Merchant::where('api_key_hash', hash('sha256', $key))->first());
         $merchant = $key === '' ? null : Merchant::where('api_key_hash', hash('sha256', $key))->first();
         abort_if(! $merchant, 401, 'Invalid API key.');
         $request->attributes->set('merchant', $merchant);

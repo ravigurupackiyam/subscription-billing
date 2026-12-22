@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('merchants', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->text('api_key');
             $table->char('api_key_hash', 64)->unique();
             $table->timestamps();
         });

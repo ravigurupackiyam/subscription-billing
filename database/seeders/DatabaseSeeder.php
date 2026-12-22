@@ -9,6 +9,7 @@ use App\Models\Merchant;
 use App\Models\UsageEvent;
 use App\Models\DailyUsage;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -19,7 +20,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $merchant = Merchant::create(['name' => 'Acme Corp', 'api_key_hash' => hash('sha256', 'demo-key-acme')]);
+        $key = 'key_' . Str::random(40);
+        $merchant = Merchant::create(['name' => 'Acme Corp', 'api_key' => $key, 'api_key_hash' => hash('sha256', $key)]);
         $terms = ['base_price' => 4999, 'billing_cycle' => 'monthly', 'included_units' => 40000, 'overage_rate' => 0.5];
         $plan = $merchant->plans()->create(['name' => 'Growth'] + $terms);
         $merchant->plans()->create(['name' => 'Scale', 'base_price' => 14999, 'included_units' => 150000, 'overage_rate' => 0.35] + $terms);
