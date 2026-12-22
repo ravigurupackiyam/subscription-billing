@@ -20,12 +20,27 @@ class MerchantDashboard
         $names = $merchant->customers()->pluck('name', 'id');
         $cycle = $this->cycle($merchant, $today);
 
+        $top = $this->usage($merchant, $today->startOfMonth(), $today)
+            ->selectRaw('customer_id, SUM(units) as units')
+            ->groupBy('customer_id')->orderByDesc('units')->limit(5)->get()
+            ->map(fn($r) => [
+                'customer' => $names[$r->customer_id],
+                'units' => (int) $r->units,
+                'percent_of_allowance' => $cycle['percent'][$r->customer_id] ?? null,
+            ]);
+
+        $trend = $this->usage($merchant, $today->subDays(29), $today)
+            ->selectRaw('usage_date, SUM(units) as units')
+            ->groupBy('usage_date')->orderBy('usage_date')->get();
+
         return [
             'merchant' => $merchant->name,
             'active_plans' => $cycle['plans'],
             'cycle_usage' => $cycle['used'],
             'cycle_allowance' => $cycle['allowance'],
-            'projected_overage_revenue' => $cycle['projected']
+            'projected_overage_revenue' => $cycle['projected'],
+            'top_customers' => $top->all(),
+            'daily_trend' => $trend->all(),
         ];
     }
 
@@ -75,5 +90,11 @@ class MerchantDashboard
 
         $plans = array_map(fn($id) => $this->plans->get($id)['name'], array_keys($planIds));
         return compact('used', 'allowance', 'projected', 'percent', 'plans');
+    }
+
+    private function usage(Merchant $merchant, CarbonImmutable $from, CarbonImmutable $to)
+    {
+        return DailyUsage::where('merchant_id', $merchant->id)
+            ->whereBetween('usage_date', [$from->toDateString(), $to->toDateString()]);
     }
 }

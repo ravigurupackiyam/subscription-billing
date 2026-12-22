@@ -61,6 +61,15 @@
             `${d.cycle_usage.toLocaleString('en-IN')} / ${d.cycle_allowance.toLocaleString('en-IN')}`;
         $('overage').textContent = `₹ ${Number(d.projected_overage_revenue).toLocaleString('en-IN')}`;
         $('plans').textContent = d.active_plans.join(', ');
+        $('top').replaceChildren(...d.top_customers.map(c => {
+            const row = document.createElement('tr');
+            row.append(el('td', c.customer), el('td', c.units.toLocaleString('en-IN')), el('td',
+                `${c.percent_of_allowance ?? '-'}%`));
+            return row;
+        }));
+
+        const max = Math.max(1, ...d.daily_trend.map(p => Number(p.units)));
+        $('line').setAttribute('points', d.daily_trend.map((p, i) => `${i * 300 / Math.max(1, d.daily_trend.length - 1)},${95 - p.units / max * 90}`).join(' '));
     }
     $('load').onclick = load;
     load();
