@@ -41,6 +41,7 @@ class MerchantDashboard
             'projected_overage_revenue' => $cycle['projected'],
             'top_customers' => $top->all(),
             'daily_trend' => $trend->all(),
+            'churn_risk' => $this->churn($merchant, $today, $names->all()),
         ];
     }
 
@@ -96,5 +97,28 @@ class MerchantDashboard
     {
         return DailyUsage::where('merchant_id', $merchant->id)
             ->whereBetween('usage_date', [$from->toDateString(), $to->toDateString()]);
+    }
+
+    private function churn(Merchant $merchant, CarbonImmutable $today, array $names): array
+    {
+        $asOf = $today->subDay(); // completed days only
+        $start = $asOf->startOfMonth();
+        $previousStart = $start->subMonth();
+        $previousEnd = $previousStart->addDays($asOf->day - 1)->min($previousStart->endOfMonth());
+
+        $sum = fn($from, $to) => $this->usage($merchant, $from, $to)
+            ->selectRaw('customer_id, SUM(units) as units')->groupBy('customer_id')->pluck('units', 'customer_id');
+
+        $current = $sum($start, $asOf);
+
+        return $sum($previousStart, $previousEnd)
+            ->map(fn($previous, $id) => [
+                'customer' => $names[$id],
+                'drop_percent' => (int) round(100 - ($current[$id] ?? 0) * 100 / $previous),
+                'at_risk' => ($current[$id] ?? 0) * 2 < $previous,
+            ])
+            ->where('at_risk', true)->sortByDesc('drop_percent')
+            ->map(fn($r) => ['customer' => $r['customer'], 'drop_percent' => $r['drop_percent']])
+            ->values()->all();
     }
 }

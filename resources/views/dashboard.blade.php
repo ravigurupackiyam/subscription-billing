@@ -70,6 +70,8 @@
 
         const max = Math.max(1, ...d.daily_trend.map(p => Number(p.units)));
         $('line').setAttribute('points', d.daily_trend.map((p, i) => `${i * 300 / Math.max(1, d.daily_trend.length - 1)},${95 - p.units / max * 90}`).join(' '));
+
+        $('churn').replaceChildren(...d.churn_risk.map(c => el('li', `${c.customer}: ${c.drop_percent}% drop`)));
     }
     $('load').onclick = load;
     load();
