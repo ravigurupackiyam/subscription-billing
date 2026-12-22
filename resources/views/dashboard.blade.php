@@ -10,8 +10,12 @@
 
 <body>
     <h2 id="title">Merchant Dashboard</h2>
-    <p><input id="key" value="demo-key-acme"> <input id="mid" value="1" size="3"> <button
-            id="load">Load</button> <span id="error"></span></p>
+    <p>
+        <input id="key" value="demo-key-acme">
+        <input id="mid" value="1" size="3">
+        <button id="load">Load</button>
+        <span id="error"></span>
+    </p>
     <div class="cards">
         <div class="card">Current cycle usage<b id="usage">-</b></div>
         <div class="card">Projected overage revenue<b id="overage">-</b></div>
@@ -35,5 +39,22 @@
         <polyline id="line" fill="none" stroke="#2563eb" vector-effect="non-scaling-stroke" stroke-width="2" />
     </svg>
 </body>
+
+
+<script>
+    const $ = id => document.getElementById(id);
+    const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+    async function load() {
+        const res = await fetch(`/api/merchants/${$('mid').value}/dashboard`, {
+            headers: {
+                'X-Api-Key': $('key').value,
+                Accept: 'application/json'
+            }
+        });
+        console.log(res);
+    }
+    $('load').onclick = load;
+    load();
+</script>
 
 </html>
