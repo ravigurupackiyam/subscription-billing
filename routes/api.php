@@ -18,7 +18,7 @@ Route::post('/merchants', [MerchantController::class, 'createMerchants'])
     ->middleware([AuthenticateAdmin::class, 'throttle:10,1']);
 
 Route::middleware(AuthenticateMerchant::class)->group(function () {
-    Route::get('/merchants/{id}/dashboard', [DashboardController::class, 'show']);
+    Route::get('/merchants/dashboard', [DashboardController::class, 'show']);
     Route::post('/usage', [UsageController::class, 'store'])->middleware('throttle:usage');
     Route::post('/subscriptions', [SubscriptionController::class, 'store']);
     Route::post('/subscriptions/{id}/change-plan', [SubscriptionController::class, 'changePlan']);

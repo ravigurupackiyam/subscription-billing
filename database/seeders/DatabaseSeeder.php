@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $key = 'key_' . Str::random(40);
+        $key = 'test-key-123';
         $merchant = Merchant::create(['name' => 'Acme Corp', 'api_key' => $key, 'api_key_hash' => hash('sha256', $key)]);
         $terms = ['base_price' => 4999, 'billing_cycle' => 'monthly', 'included_units' => 40000, 'overage_rate' => 0.5];
         $plan = $merchant->plans()->create(['name' => 'Growth'] + $terms);

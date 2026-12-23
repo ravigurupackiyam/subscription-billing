@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SubscriptionSegment extends Model
 {
+    protected $fillable = ['subscription_id', 'plan_id', 'starts_on', 'ends_on', 'base_price', 'billing_cycle', 'included_units', 'overage_rate'];
     protected $casts = ['starts_on' => 'date', 'ends_on' => 'date'];
 
     public function plan()

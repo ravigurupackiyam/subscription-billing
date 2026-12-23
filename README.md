@@ -1,58 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Subscription Billing & Usage Metering System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-tenant SaaS subscription billing and usage metering platform built with Laravel 12, MySQL. The system enables merchants to manage plans, customers, subscriptions, usage tracking, and automated invoice generation.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Merchant Management
+- Create and manage multiple merchants.
+- Unique API key for each merchant.
+- Merchant-level data isolation.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Plan Management
+- Create and update subscription plans.
+- Configure base price, billing cycle, included usage units, and overage rates.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Customer & Subscription Management
+- Create and manage customers.
+- Subscribe customers to available plans.
+- Support subscription plan changes during an active billing cycle.
+- Handle billing period and pricing snapshots.
 
-## Learning Laravel
+### Usage Metering
+- Record customer usage through REST APIs.
+- Idempotent usage recording to prevent duplicate events.
+- Efficient usage aggregation using queued jobs.
+- Daily usage summaries.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Automated Billing
+- Scheduled usage aggregation.
+- Automated invoice generation at the end of billing cycles.
+- Base price, prorated charges, included usage, and overage calculations.
+- Protection against duplicate invoice generation.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Merchant Dashboard
+- Current billing cycle usage.
+- Projected overage revenue.
+- Active subscription plans.
+- Top 5 customers by usage.
+- Churn-risk customer identification based on usage reduction greater than 50%.
+- Daily usage trends for the last 30 days.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Performance & Security
+- Redis caching for plan and pricing lookups.
+- Queue-based background processing.
+- Chunked processing for large usage datasets.
+- Database indexing and query optimization.
+- API authentication and rate limiting.
+- Designed with scalability in mind for 5M+ usage records.
 
-## Agentic Development
+## Technology Stack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Backend:** PHP 8.2+, Laravel 12
+- **Database:** MySQL
+- **Frontend:** Laravel Blade, HTML, CSS, JavaScript
+- **Testing:** PHPUnit / Pest
+
+## Project Structure
+
+The application follows a modular Laravel architecture using:
+
+- Controllers
+- Form Requests
+- Services
+- Eloquent Models
+- Jobs
+- Console Commands
+- Scheduled Tasks
+- Unit Tests
+- Feature Tests
+
+## Testing
+
+The project includes automated tests for billing calculations, background jobs, merchant APIs, plans, dashboard functionality, and usage APIs.
+
+Run all tests:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Run an individual test file:
 
-## Contributing
+```bash
+php artisan test tests/Unit/BillingCalculatorTest.php
+php artisan test tests/Feature/BillingJobTest.php
+php artisan test tests/Feature/MerchantApiTest.php
+php artisan test tests/Feature/PlanAndDashboardTest.php
+php artisan test tests/Feature/UsageApiTest.php
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Scalability Considerations
 
-## Code of Conduct
+The system is designed to handle high-volume usage events through:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Indexed database queries.
+- Idempotent usage recording.
+- Asynchronous queue processing.
+- Chunk-based aggregation.
+- Daily usage summary tables.
 
-## Security Vulnerabilities
+For production deployments with millions of usage records, database partitioning and additional performance tuning can be evaluated based on workload and benchmarking.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Getting Started
+
+1. Clone the repository.
+2. Install PHP dependencies using Composer.
+3. Configure your `.env` file.
+4. Configure MySQL.
+5. Run database migrations and seeders.
+6. Start the Laravel application.
+7. Start the queue worker and scheduler.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+php artisan queue:work
+php artisan schedule:work
+```
+
+Configure your database, Redis connection, queue driver, and other environment variables before running the application.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is developed as a technical demonstration of a multi-tenant SaaS subscription billing and usage metering platform.

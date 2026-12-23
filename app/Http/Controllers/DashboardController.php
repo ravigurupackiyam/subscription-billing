@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
-    public function show(Request $request, int $id, MerchantDashboard $dashboard)
+    public function show(Request $request, MerchantDashboard $dashboard)
     {
         $merchant = $request->attributes->get('merchant');
-        abort_if($merchant->id !== $id, 403);
+        $id = $merchant->id;
 
-        return Cache::remember("dashboard:{$id}", 60, fn () => json_decode(json_encode($dashboard->build($merchant)), true));
+        return Cache::remember("dashboard:{$id}", 60, fn() => json_decode(json_encode($dashboard->build($merchant)), true));
     }
 }
